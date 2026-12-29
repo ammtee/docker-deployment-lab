@@ -1,0 +1,36 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r api/requirements.txt pytest
+      - run: pytest -q api/tests
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: docker compose config -q
+      - run: docker compose build
+      - name: Start the stack and hit the API
+        run: |
+          docker compose up -d
+          for i in $(seq 1 30); do
+            curl -fs http://localhost:8080/api/health && break
+            sleep 3
+          done
+          curl -fs -X POST http://localhost:8080/api/tickets \
+            -H "Content-Type: application/json" \
+            -d '{"title":"CI smoke test","requester":"github-actions"}'
+          curl -fs http://localhost:8080/api/tickets | grep "CI smoke test"
+      - if: always()
+        run: docker compose logs --no-color && docker compose down -v
