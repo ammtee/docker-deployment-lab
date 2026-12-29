@@ -1,0 +1,34 @@
+Docker lab, run on Ubuntu 24.04.5 LTS (EC2 t3.micro), 2026-12-29 17:47 UTC
+Docker version 29.1.3, build 29.1.3-0ubuntu3~24.04.2
+Docker Compose version 2.40.3+ds1-0ubuntu1~24.04.1
+
+$ docker compose up -d --build
+ Container docker-deployment-lab-api-1 Waiting
+ Container docker-deployment-lab-api-1 Healthy
+ Container docker-deployment-lab-web-1 Starting
+ Container docker-deployment-lab-web-1 Started
+
+$ docker compose ps
+SERVICE   IMAGE                       STATUS
+api       docker-deployment-lab-api   Up 8 seconds (healthy)
+db        mysql:8.4                   Up 25 seconds (healthy)
+web       docker-deployment-lab-web   Up 1 second
+
+$ curl localhost:8080/api/health
+{"database":"ok","status":"ok"}
+
+$ curl -X POST localhost:8080/api/tickets
+{"id":3,"priority":"P2","requester":"Front desk","status":"open","title":"Printer on floor 2 offline"}
+
+$ curl localhost:8080/api/tickets
+[{"created_at":"2026-12-29 17:48:30","id":3,"priority":"P2","requester":"Front desk","status":"open","title":"Printer on floor 2 offline"},{"created_at":"2026-12-29 17:48:14","id":2,"priority":"P2","requester":"Accounts","status":"open","title":"Shared printer on 2nd floor offline"},{"created_at":"2026-12-29 17:48:14","id":1,"priority":"P3","requester":"Front desk","status":"resolved","title":"Cannot connect to office Wi-Fi"}]
+
+$ restart and check the data is still there
+"title":"Printer on floor 2 offline"
+ticket survived the restart (named volume)
+
+$ database port from the host
+3306 not reachable from the host (no port published, db is only on the internal network)
+
+$ curl http://<server-ip>:8080/api/health (from CloudShell)
+{"database":"ok","status":"ok"}
