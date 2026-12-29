@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help desk lab</title>
+<style>
+  body { font: 15px/1.5 system-ui, "Segoe UI", Arial, sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; color: #1d2430; }
+  h1 { margin-bottom: 4px; }
+  form { display: grid; grid-template-columns: 2fr 1fr 80px auto; gap: 8px; margin: 16px 0; }
+  input, select, button { padding: 8px; font: inherit; }
+  button { background: #2496ed; color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e3e7ee; }
+  .P1 { color: #c62828; font-weight: 700; } .P2 { color: #ef6c00; font-weight: 600; }
+  #health { font-size: 13px; color: #5b6575; }
+</style>
+</head>
+<body>
+  <h1>Help desk lab</h1>
+  <p id="health">checking API...</p>
+  <form id="new">
+    <input name="title" placeholder="What's the problem?" required maxlength="200">
+    <input name="requester" placeholder="Requester" required maxlength="100">
+    <select name="priority"><option>P3</option><option>P2</option><option>P1</option><option>P4</option></select>
+    <button>Log ticket</button>
+  </form>
+  <table>
+    <thead><tr><th>#</th><th>Title</th><th>Requester</th><th>Priority</th><th>Status</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+<script>
+const rows = document.getElementById("rows");
+
+function cell(text, cls) {
+  const td = document.createElement("td");
+  td.textContent = text;          // textContent, so ticket text can't inject HTML
+  if (cls) td.className = cls;
+  return td;
+}
+
+async function load() {
+  const res = await fetch("/api/tickets");
+  const tickets = await res.json();
+  rows.replaceChildren(...tickets.map(t => {
+    const tr = document.createElement("tr");
+    tr.append(cell(t.id), cell(t.title), cell(t.requester), cell(t.priority, t.priority), cell(t.status));
+    return tr;
+  }));
+}
+
+document.getElementById("new").addEventListener("submit", async e => {
+  e.preventDefault();
+  const body = Object.fromEntries(new FormData(e.target));
+  const res = await fetch("/api/tickets", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (res.ok) { e.target.reset(); load(); } else { alert((await res.json()).error); }
+});
+
+fetch("/api/health").then(r => r.json()).then(h => {
+  document.getElementById("health").textContent = `API: ${h.status} | database: ${h.database}`;
+}).catch(() => { document.getElementById("health").textContent = "API unreachable"; });
+
+load();
+</script>
+</body>
+</html>
