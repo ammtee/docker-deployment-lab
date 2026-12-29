@@ -62,4 +62,5 @@ The tests swap MySQL for a fake connection, so they run anywhere. GitHub Actions
 ## Status
 
 - [x] App, Dockerfiles, Compose file, tests and CI written
-- [ ] Run on my laptop and an Ubuntu VM, with screenshots in `docs/`
+- [x] GitHub Actions builds the images and runs the whole stack on every push
+- [x] Run on a fresh Ubuntu 24.04 EC2 server on 29 Dec 2026: all three containers healthy, ticket created through Nginx, data kept after a restart. Output in [docs/test-run.txt](docs/test-run.txt)
