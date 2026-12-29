@@ -36,7 +36,7 @@ def wait_for_db(retries=20, delay=2):
         try:
             get_db().close()
             return True
-        except pymysql.MySQLError as err:
+        except Exception as err:  # MySQLError while starting, or an auth/plugin problem
             print(f"DB not ready ({attempt}/{retries}): {err}")
             time.sleep(delay)
     return False

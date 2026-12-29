@@ -14,7 +14,7 @@ RUN useradd --create-home appuser
 USER appuser
 
 EXPOSE 5000
-HEALTHCHECK --interval=15s --timeout=3s --retries=3 \
+HEALTHCHECK --interval=10s --timeout=3s --start-period=20s --retries=3 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:5000/api/health')" || exit 1
 
 CMD ["gunicorn", "-c", "gunicorn.conf.py", "app:app"]
